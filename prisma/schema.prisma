@@ -1,0 +1,40 @@
+// prisma/schema.prisma
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  name      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  profile   Profile?
+  progress  Progress?
+}
+
+model Profile {
+  id                 String  @id @default(uuid())
+  userId             String  @unique
+  user               User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  avatarUrl          String?
+  preferredChunkSize Int     @default(500)
+  preferredK         Int     @default(3)
+}
+
+model Progress {
+  id                  String   @id @default(uuid())
+  userId              String   @unique
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  docsUploadedCount   Int      @default(0)
+  queriesAskedCount   Int      @default(0)
+  stepsInspectedCount Int      @default(0)
+  lastActive          DateTime @default(now()) @updatedAt
+}
